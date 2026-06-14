@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bar Comelocos - Recetario Interactivo</title>
+    <!-- Tailwind CSS para diseño moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React y ReactDOM desde CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel para compilar JSX en el navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Ocultar barra de scroll en navegadores */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const RECIPES_DATA = [
+          // --- MOCKTAILS ---
+          {
+            id: 'm1',
+            category: 'mocktails',
+            name: 'Limonada Comelocos',
+            description: 'Una explosiva y refrescante limonada cargada de frutos rojos macerados.',
+            glassType: 'highball',
+            liquidColors: ['#b91c1c', '#ef4444'],
+            garnishes: ['berries', 'mint'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Fresa', amount: 40, unit: 'g' },
+              { name: 'Frambuesa', amount: 20, unit: 'g' },
+              { name: 'Arándanos', amount: 20, unit: 'g' },
+              { name: 'Jugo de limón', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Jarabe simple', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Agua', amount: 4, unit: 'oz', ml: 120 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Macerar ligeramente los frutos rojos en el fondo del vaso.',
+              'Agregar el jugo de limón y el jarabe simple.',
+              'Añadir hielo abundante y completar con el agua.',
+              'Mezclar suavemente con una cuchara de bar y decorar con frutos rojos frescos y menta.'
+            ]
+          },
+          {
+            id: 'm2',
+            category: 'mocktails',
+            name: 'Comelocos Sour',
+            description: 'Un cóctel cremoso y cítrico de piña con el toque elegante de un espumante sin alcohol.',
+            glassType: 'coupe',
+            liquidColors: ['#fef08a', '#facc15'],
+            garnishes: ['pineapple', 'cherry'],
+            hasBubbles: true,
+            ingredients: [
+              { name: 'Piña fresca', amount: 80, unit: 'g' },
+              { name: 'Jugo de limón', amount: 1.5, unit: 'oz', ml: 45 },
+              { name: 'Jarabe simple', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Espumante sin alcohol', amount: 3, unit: 'oz', ml: 90 },
+              { name: 'Hielo', amount: 200, unit: 'g' }
+            ],
+            preparation: [
+              'Licuar la piña fresca con el jugo de limón y el jarabe simple.',
+              'Colar la mezcla para retirar la pulpa excedente.',
+              'Servir sobre una copa con hielo fresco.',
+              'Completar con el espumante sin alcohol para darle efervescencia y decorar con una rodaja de piña.'
+            ]
+          },
+          {
+            id: 'm3',
+            category: 'mocktails',
+            name: 'Mojito Fresh',
+            description: 'Explosión cítrica tricolor de limón, naranja y mandarina junto al frescor inconfundible de la hierbabuena.',
+            glassType: 'highball',
+            liquidColors: ['#facc15', '#4ade80'],
+            garnishes: ['mint', 'orange'],
+            hasBubbles: true,
+            ingredients: [
+              { name: 'Hierbabuena', amount: 12, unit: 'hojas' },
+              { name: 'Jugo de limón', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Jugo de naranja', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Jugo de mandarina', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Jarabe simple', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Soda', amount: 4, unit: 'oz', ml: 120 },
+              { name: 'Hielo frappé', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Macerar suavemente las hojas de hierbabuena con el jarabe simple en el fondo del vaso.',
+              'Incorporar los jugos cítricos (limón, naranja y mandarina).',
+              'Llenar el vaso por completo con abundante hielo frappé.',
+              'Completar con soda gasificada y remover ligeramente.'
+            ]
+          },
+          {
+            id: 'm4',
+            category: 'mocktails',
+            name: 'Bora Bora',
+            description: 'Sabor tropical paradisíaco con una transición de colores tipo atardecer gracias a la granadina.',
+            glassType: 'hurricane',
+            liquidColors: ['#f97316', '#dc2626'],
+            garnishes: ['pineapple', 'cherry'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Jugo de piña', amount: 3, unit: 'oz', ml: 90 },
+              { name: 'Jugo de naranja', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Zumo de maracuyá', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Jarabe de granadina', amount: 0.5, unit: 'oz', ml: 15 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Agregar todos los ingredientes en una coctelera con hielo.',
+              'Agitar durante 10 segundos y servir en vaso alto.',
+              'Verter la granadina despacio para que baje al fondo creando el efecto atardecer.'
+            ]
+          },
+          {
+            id: 'm5',
+            category: 'mocktails',
+            name: 'Virgen Colada',
+            description: 'La versión sin alcohol de la famosa piña colada, súper cremosa e irresistible.',
+            glassType: 'hurricane',
+            liquidColors: ['#fefefe', '#fef08a'],
+            garnishes: ['pineapple'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Jugo de piña', amount: 4, unit: 'oz', ml: 120 },
+              { name: 'Crema de coco', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Leche evaporada', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Licuar todos los ingredientes hasta obtener una textura cremosa.',
+              'Servir inmediatamente en copa grande.'
+            ]
+          },
+          {
+            id: 'm6',
+            category: 'mocktails',
+            name: 'Mango Pasión',
+            description: 'Fusión exótica de mango y maracuyá coronado con el toque picante del Ginger Ale.',
+            glassType: 'highball',
+            liquidColors: ['#f59e0b', '#ea580c'],
+            garnishes: ['mint', 'lime'],
+            hasBubbles: true,
+            ingredients: [
+              { name: 'Jugo de mango', amount: 3, unit: 'oz', ml: 90 },
+              { name: 'Zumo de maracuyá', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Ginger Ale', amount: 4, unit: 'oz', ml: 120 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Mezclar el jugo de mango y el maracuyá.',
+              'Servir sobre abundante hielo y completar con el Ginger Ale.'
+            ]
+          },
+          {
+            id: 'm7',
+            category: 'mocktails',
+            name: 'Iced Tea de Durazno',
+            description: 'Té helado casero infusionado con notas de durazno, limón y un toque de naranja fresca.',
+            glassType: 'highball',
+            liquidColors: ['#d97706', '#b45309'],
+            garnishes: ['orange'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Té de durazno concentrado', amount: 4, unit: 'oz', ml: 120 },
+              { name: 'Jugo de limón', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Jugo de naranja', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Servir el té concentrado de durazno frío sobre hielo.',
+              'Añadir el jugo de limón y naranja, luego mezclar suavemente.'
+            ]
+          },
+          {
+            id: 'm8',
+            category: 'mocktails',
+            name: 'Iced Tea de Naranja',
+            description: 'Té concentrado de naranja perfectamente balanceado con un toque cítrico potente.',
+            glassType: 'highball',
+            liquidColors: ['#ea580c', '#d97706'],
+            garnishes: ['orange'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Té de naranja concentrado', amount: 4, unit: 'oz', ml: 120 },
+              { name: 'Jugo de limón', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Jugo de naranja', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Verter todos los ingredientes sobre hielo y mezclar de forma homogénea.'
+            ]
+          },
+          {
+            id: 'm9',
+            category: 'mocktails',
+            name: 'Iced Tea de Jamaica',
+            description: 'Flor de Jamaica concentrada con el dulce aporte de frutos rojos frescos.',
+            glassType: 'highball',
+            liquidColors: ['#991b1b', '#7f1d1d'],
+            garnishes: ['berries'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Té de jamaica concentrado', amount: 5, unit: 'oz', ml: 150 },
+              { name: 'Frutos rojos mixtos', amount: 60, unit: 'g' },
+              { name: 'Jarabe simple', amount: 0.5, unit: 'oz', ml: 15 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Macerar ligeramente los frutos rojos.',
+              'Agregar el té de jamaica, el jarabe simple y el hielo, mezclar y servir.'
+            ]
+          },
+
+          // --- COCTELERÍA ---
+          {
+            id: 'c1',
+            category: 'cocteles',
+            name: 'Cielo Rojo',
+            description: 'Un cóctel alegre a base de ron blanco, cítricos y divertidas gomitas dulces de decoración.',
+            glassType: 'highball',
+            liquidColors: ['#dc2626', '#f97316'],
+            garnishes: ['gummy', 'orange'],
+            hasBubbles: true,
+            ingredients: [
+              { name: 'Ron blanco', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Jugo de naranja', amount: 3, unit: 'oz', ml: 90 },
+              { name: 'Jarabe de granadina', amount: 0.5, unit: 'oz', ml: 15 },
+              { name: 'Sprite', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Gomitas dulces', amount: 20, unit: 'g' },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Agregar el ron, jugo de naranja y granadina en el vaso.',
+              'Añadir abundante hielo y completar con Sprite.',
+              'Decorar con gomitas dulces ensartadas.'
+            ]
+          },
+          {
+            id: 'c2',
+            category: 'cocteles',
+            name: 'Reina Margarita',
+            description: 'La fusión definitiva entre una margarita clásica de Blue Curaçao y una cerveza Corona invertida.',
+            glassType: 'margarita',
+            liquidColors: ['#06b6d4', '#0284c7'],
+            garnishes: ['lime'],
+            hasBubbles: true,
+            ingredients: [
+              { name: 'Tequila', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Jugo de limón', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Blue Curaçao', amount: 0.75, unit: 'oz', ml: 22 },
+              { name: 'Cerveza Corona', amount: 4, unit: 'oz', ml: 120 },
+              { name: 'Hielo', amount: 200, unit: 'g' }
+            ],
+            preparation: [
+              'Agitar el tequila, el limón y el Blue Curaçao con hielo en la coctelera.',
+              'Servir en copa grande y completar vaciando la cerveza Corona lentamente.'
+            ]
+          },
+          {
+            id: 'c3',
+            category: 'cocteles',
+            name: 'Pisco Sour',
+            description: 'El clásico e inconfundible cóctel bandera peruano, equilibrado, cítrico y con una espuma perfecta.',
+            glassType: 'coupe',
+            liquidColors: ['#fefefe', '#eab308'],
+            garnishes: ['bitters'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Pisco', amount: 3, unit: 'oz', ml: 90 },
+              { name: 'Jugo de limón', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Jarabe de goma', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Clara de huevo', amount: 1, unit: 'unidad' },
+              { name: 'Hielo', amount: 200, unit: 'g' },
+              { name: 'Amargo de Angostura', amount: 3, unit: 'gotas' }
+            ],
+            preparation: [
+              'Realizar un batido en seco (sin hielo) de los ingredientes para emulsionar.',
+              'Añadir hielo y volver a batir vigorosamente.',
+              'Colar en copa fría y decorar con 3 gotas de Amargo de Angostura.'
+            ]
+          },
+          {
+            id: 'c4',
+            category: 'cocteles',
+            name: 'Mojito',
+            description: 'Refrescante combinación caribeña de ron blanco, hierbabuena fresca y un golpe de burbujeante soda.',
+            glassType: 'highball',
+            liquidColors: ['#ecfdf5', '#a7f3d0'],
+            garnishes: ['mint', 'lime'],
+            hasBubbles: true,
+            ingredients: [
+              { name: 'Ron blanco', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Jugo de limón', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Jarabe simple', amount: 0.75, unit: 'oz', ml: 22 },
+              { name: 'Hierbabuena', amount: 12, unit: 'hojas' },
+              { name: 'Soda', amount: 3, unit: 'oz', ml: 90 },
+              { name: 'Hielo frappé', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Macerar suavemente las hojas de hierbabuena en el vaso.',
+              'Agregar el ron, el jugo de limón y el jarabe.',
+              'Completar con hielo frappé y rellenar con soda. Mezclar suavemente.'
+            ]
+          },
+          {
+            id: 'c5',
+            category: 'cocteles',
+            name: 'Piña Colada',
+            description: 'Clásico tropical de ron blanco, sedosa crema de coco y un fresco jugo de piña.',
+            glassType: 'hurricane',
+            liquidColors: ['#fefefe', '#fef08a'],
+            garnishes: ['pineapple', 'cherry'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Ron blanco', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Jugo de piña', amount: 4, unit: 'oz', ml: 120 },
+              { name: 'Crema de coco', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Licuar todos los ingredientes hasta lograr una textura estilo frozen homogénea.',
+              'Servir en una copa de tipo huracán previamente fría.'
+            ]
+          },
+          {
+            id: 'c6',
+            category: 'cocteles',
+            name: 'Margarita Blue',
+            description: 'Elegante versión de la margarita clásica con un vibrante color azul y una mezcla cítrica de tres frutas.',
+            glassType: 'margarita',
+            liquidColors: ['#0ea5e9', '#38bdf8'],
+            garnishes: ['lime'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Tequila', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Triple Sec', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Jugo de limón', amount: 0.5, unit: 'oz', ml: 15 },
+              { name: 'Jugo de naranja', amount: 0.5, unit: 'oz', ml: 15 },
+              { name: 'Jugo de mandarina', amount: 0.5, unit: 'oz', ml: 15 },
+              { name: 'Blue Curaçao', amount: 0.75, unit: 'oz', ml: 22 }
+            ],
+            preparation: [
+              'Escarchar el borde de una copa margarita con sal.',
+              'Agitar todos los ingredientes con hielo en la coctelera.',
+              'Servir colado de inmediato en la copa escarchada.'
+            ]
+          },
+          {
+            id: 'c7',
+            category: 'cocteles',
+            name: 'Extradition',
+            description: 'Una audaz combinación de pisco peruano, pulpa de fresas maceradas, maracuyá y un toque dulce de manzana.',
+            glassType: 'coupe',
+            liquidColors: ['#f43f5e', '#e11d48'],
+            garnishes: ['strawberry'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Pisco', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Fresas', amount: 60, unit: 'g' },
+              { name: 'Zumo de maracuyá', amount: 1.5, unit: 'oz', ml: 45 },
+              { name: 'Jarabe de goma', amount: 0.75, unit: 'oz', ml: 22 },
+              { name: 'Jugo de manzana', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Hielo', amount: 200, unit: 'g' }
+            ],
+            preparation: [
+              'Macerar las fresas en el fondo de la coctelera.',
+              'Añadir pisco, zumo de maracuyá, jarabe de goma, jugo de manzana y hielo.',
+              'Agitar vigorosamente y realizar doble colado en copa helada.'
+            ]
+          },
+          {
+            id: 'c8',
+            category: 'cocteles',
+            name: 'Algarrobina',
+            description: 'Cóctel de postre súper cremoso y tradicional de Perú, con un toque exquisito de pisco, cacao y algarrobina.',
+            glassType: 'coupe',
+            liquidColors: ['#78350f', '#451a03'],
+            garnishes: ['cinnamon'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Pisco', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Algarrobina', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Licor de cacao', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Baileys', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Leche evaporada', amount: 1, unit: 'oz', ml: 30 },
+              { name: 'Hielo', amount: 200, unit: 'g' }
+            ],
+            preparation: [
+              'Licuar todos los ingredientes junto al hielo hasta que esté cremoso.',
+              'Servir en una copa decorada previamente con algarrobina en las paredes.',
+              'Espolvorear canela molida en la superficie.'
+            ]
+          },
+          {
+            id: 'c9',
+            category: 'cocteles',
+            name: 'Chilcano',
+            description: 'Refrescante y burbujeante trago largo peruano que combina de manera perfecta el pisco con el ginger ale.',
+            glassType: 'highball',
+            liquidColors: ['#fef08a', '#eab308'],
+            garnishes: ['lime'],
+            hasBubbles: true,
+            ingredients: [
+              { name: 'Pisco', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Ginger Ale', amount: 5, unit: 'oz', ml: 150 },
+              { name: 'Jugo de limón', amount: 0.5, unit: 'oz', ml: 15 },
+              { name: 'Amargo de Angostura', amount: 2, unit: 'gotas' },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'En un vaso alto con hielo, agregar el pisco y el jugo de limón.',
+              'Completar con Ginger Ale bien helado.',
+              'Finalizar añadiendo las gotas de Amargo de Angostura en la superficie.'
+            ]
+          },
+          {
+            id: 'c10',
+            category: 'cocteles',
+            name: 'Cuba Libre',
+            description: 'El clásico atemporal cubano de ron oscuro y gaseosa de cola con el fresco toque cítrico del limón.',
+            glassType: 'highball',
+            liquidColors: ['#451a03', '#1c1917'],
+            garnishes: ['lime'],
+            hasBubbles: true,
+            ingredients: [
+              { name: 'Ron oscuro', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Coca-Cola', amount: 5, unit: 'oz', ml: 150 },
+              { name: 'Jugo de limón', amount: 0.5, unit: 'oz', ml: 15 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Servir el ron oscuro sobre abundante hielo en vaso largo.',
+              'Completar con la Coca-Cola.',
+              'Exprimir y dejar caer el zumo de limón fresco.'
+            ]
+          },
+          {
+            id: 'c11',
+            category: 'cocteles',
+            name: 'Super Pink',
+            description: 'Femenino, sofisticado y deliciosamente aromático a base de ginebra rosada y toronja.',
+            glassType: 'hurricane',
+            liquidColors: ['#f472b6', '#db2777'],
+            garnishes: ['lime', 'berries'],
+            hasBubbles: true,
+            ingredients: [
+              { name: 'Pink Gin', amount: 2, unit: 'oz', ml: 60 },
+              { name: 'Jarabe de granadina', amount: 0.5, unit: 'oz', ml: 15 },
+              { name: 'Soda de toronja', amount: 4, unit: 'oz', ml: 120 },
+              { name: 'Hielo', amount: 250, unit: 'g' }
+            ],
+            preparation: [
+              'Llenar una copa alta con hielos grandes.',
+              'Servir el Pink Gin, la granadina y completar con la soda de toronja fría.',
+              'Mezclar despacio para uniformar el color rosa.'
+            ]
+          },
+
+          // --- JUGOS ---
+          {
+            id: 'j1',
+            category: 'jugos',
+            name: 'Jugo de Fresa',
+            description: 'Un clásico dulce y refrescante, elaborado con fresas frescas seleccionadas.',
+            glassType: 'tumbler',
+            liquidColors: ['#e11d48', '#be123c'],
+            garnishes: ['strawberry'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Fresa', amount: 180, unit: 'g' },
+              { name: 'Agua', amount: 250, unit: 'ml' },
+              { name: 'Azúcar', amount: 20, unit: 'g' },
+              { name: 'Hielo', amount: 150, unit: 'g' }
+            ],
+            preparation: [
+              'Lavar las fresas y retirarles el tallo verde.',
+              'Licuar junto al agua, azúcar y hielos hasta obtener consistencia suave y servir.'
+            ]
+          },
+          {
+            id: 'j2',
+            category: 'jugos',
+            name: 'Jugo de Papaya',
+            description: 'Nutritivo, suave e ideal para las mañanas, con una textura increíblemente aterciopelada.',
+            glassType: 'tumbler',
+            liquidColors: ['#f97316', '#ea580c'],
+            garnishes: ['orange'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Papaya', amount: 250, unit: 'g' },
+              { name: 'Agua', amount: 250, unit: 'ml' },
+              { name: 'Azúcar', amount: 15, unit: 'g' },
+              { name: 'Hielo', amount: 150, unit: 'g' }
+            ],
+            preparation: [
+              'Pelar la papaya, remover las pepas y picarla en trozos.',
+              'Licuar con el agua, hielo y azúcar al gusto hasta homogeneizar.'
+            ]
+          },
+          {
+            id: 'j3',
+            category: 'jugos',
+            name: 'Jugo de Piña',
+            description: 'Exquisito jugo espumoso y tropical de piña fresca, refrescante al máximo.',
+            glassType: 'tumbler',
+            liquidColors: ['#fef08a', '#eab308'],
+            garnishes: ['pineapple'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Piña', amount: 250, unit: 'g' },
+              { name: 'Agua', amount: 250, unit: 'ml' },
+              { name: 'Azúcar', amount: 15, unit: 'g' },
+              { name: 'Hielo', amount: 150, unit: 'g' }
+            ],
+            preparation: [
+              'Pelar y picar la piña fresca.',
+              'Procesar en licuadora con el agua, azúcar y hielos. Servir de inmediato para disfrutar de la espuma natural.'
+            ]
+          },
+          {
+            id: 'j4',
+            category: 'jugos',
+            name: 'Papaya Tropical',
+            description: 'Un delicioso mix antioxidante que une la cremosidad de la papaya y el mango con la acidez del maracuyá.',
+            glassType: 'tumbler',
+            liquidColors: ['#ea580c', '#fbbf24'],
+            garnishes: ['mint'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Papaya', amount: 150, unit: 'g' },
+              { name: 'Mango', amount: 100, unit: 'g' },
+              { name: 'Maracuyá', amount: 50, unit: 'g' },
+              { name: 'Agua', amount: 250, unit: 'ml' },
+              { name: 'Hielo', amount: 150, unit: 'g' }
+            ],
+            preparation: [
+              'Licuar primero el maracuyá con el agua muy brevemente para no romper semillas, y colar.',
+              'Volver a licuar ese zumo junto con el mango, la papaya y el hielo.'
+            ]
+          },
+          {
+            id: 'j5',
+            category: 'jugos',
+            name: 'Surtido',
+            description: 'El clásico y popular surtido peruano: un shot energético de cuatro frutas indispensables.',
+            glassType: 'tumbler',
+            liquidColors: ['#fb7185', '#ea580c'],
+            garnishes: ['strawberry'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Papaya', amount: 80, unit: 'g' },
+              { name: 'Piña', amount: 80, unit: 'g' },
+              { name: 'Fresa', amount: 80, unit: 'g' },
+              { name: 'Plátano', amount: 60, unit: 'g' },
+              { name: 'Agua', amount: 250, unit: 'ml' },
+              { name: 'Hielo', amount: 150, unit: 'g' }
+            ],
+            preparation: [
+              'Picar todas las frutas en trozos uniformes.',
+              'Llevar a la licuadora con el agua y hielo. Servir bien espeso y fresco.'
+            ]
+          },
+          {
+            id: 'j6',
+            category: 'jugos',
+            name: 'Especial Tropical',
+            description: 'La bomba tropical definitiva que combina cinco frutas cítricas y dulces para el mejor sabor.',
+            glassType: 'tumbler',
+            liquidColors: ['#f59e0b', '#f97316'],
+            garnishes: ['orange'],
+            hasBubbles: false,
+            ingredients: [
+              { name: 'Mango', amount: 100, unit: 'g' },
+              { name: 'Piña', amount: 100, unit: 'g' },
+              { name: 'Maracuyá', amount: 50, unit: 'g' },
+              { name: 'Papaya', amount: 80, unit: 'g' },
+              { name: 'Naranja', amount: 60, unit: 'g' },
+              { name: 'Agua', amount: 250, unit: 'ml' },
+              { name: 'Hielo', amount: 150, unit: 'g' }
+            ],
+            preparation: [
+              'Extraer el jugo de la naranja y el maracuyá, luego colarlos.',
+              'Licuar los jugos resultantes con el mango, piña, papaya y el hielo hasta estar homogéneo.'
+            ]
+          }
+        ];
+
+        // --- COMPONENTE SVG COPAS ---
+        function DrinkVisualizer({ glassType, liquidColors, garnishes = [], hasBubbles = false }) {
+          const col1 = liquidColors[0] || '#fef08a';
+          const col2 = liquidColors[1] || '#ea580c';
+
+          return (
+            <div className="relative w-full h-48 flex items-center justify-center bg-slate-900/60 rounded-2xl overflow-hidden border border-slate-800/40 backdrop-blur-sm">
+              <svg viewBox="0 0 100 120" className="w-auto h-40 drop-shadow-[0_12px_20px_rgba(0,0,0,0.6)]">
+                <defs>
+                  <linearGradient id="liquidGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                    <stop offset="0%" stopColor={col1} />
+                    <stop offset="100%" stopColor={col2} />
+                  </linearGradient>
+                  <linearGradient id="glassReflection" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.25" />
+                    <stop offset="30%" stopColor="#ffffff" stopOpacity="0.05" />
+                    <stop offset="70%" stopColor="#ffffff" stopOpacity="0" />
+                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0.2" />
+                  </linearGradient>
+                </defs>
+
+                {glassType === 'highball' && (
+                  <g>
+                    <path d="M 38,30 L 62,30 L 59,95 L 41,95 Z" fill="url(#liquidGrad)" />
+                    {hasBubbles && (
+                      <g fill="#ffffff" opacity="0.6">
+                        <circle cx="43" cy="85" r="1.1" />
+                        <circle cx="55" cy="75" r="1.4" />
+                        <circle cx="48" cy="60" r="1.2" />
+                        <circle cx="53" cy="45" r="1.6" />
+                      </g>
+                    )}
+                    <rect x="42" y="70" width="12" height="12" rx="2" fill="#ffffff" opacity="0.22" transform="rotate(15 48 76)" />
+                    <rect x="45" y="45" width="12" height="12" rx="2" fill="#ffffff" opacity="0.22" transform="rotate(-10 51 51)" />
+                    <path d="M 36,25 L 64,25 L 60,98 L 40,98 Z" fill="url(#glassReflection)" stroke="#ffffff" strokeWidth="1.2" strokeOpacity="0.6" />
+                  </g>
+                )}
+
+                {glassType === 'hurricane' && (
+                  <g>
+                    <path d="M 32,20 Q 40,50 30,70 Q 26,100 50,100 Q 74,100 70,70 Q 60,50 68,20 Z" fill="url(#liquidGrad)" />
+                    <path d="M 32,20 Q 40,50 30,70 Q 26,100 50,100 Q 74,100 70,70 Q 60,50 68,20 Z" fill="url(#glassReflection)" stroke="#ffffff" strokeWidth="1.2" strokeOpacity="0.6" />
+                    <path d="M 47,100 L 47,112 L 53,112 L 53,100 Z" fill="#ffffff" opacity="0.5" />
+                    <ellipse cx="50" cy="112" rx="14" ry="2.5" fill="none" stroke="#ffffff" strokeWidth="1.2" strokeOpacity="0.6" />
+                  </g>
+                )}
+
+                {glassType === 'margarita' && (
+                  <g>
+                    <path d="M 23,25 C 23,25 24,38 40,48 L 40,60 C 40,60 45,62 50,62 C 55,62 60,60 60,60 L 60,48 C 76,38 77,25 77,25 Z" fill="url(#liquidGrad)" />
+                    <path d="M 20,20 C 20,20 22,40 40,50 L 40,50 L 47,105 L 53,105 L 53,50 L 60,50 C 78,40 80,20 80,20 Z" fill="url(#glassReflection)" stroke="#ffffff" strokeWidth="1.2" strokeOpacity="0.6" />
+                    <ellipse cx="50" cy="105" rx="16" ry="2.5" fill="none" stroke="#ffffff" strokeWidth="1.2" strokeOpacity="0.6" />
+                    <ellipse cx="50" cy="20" rx="30" ry="2" fill="none" stroke="#ffffff" strokeWidth="2" strokeDasharray="1.5,2.5" opacity="0.8" />
+                  </g>
+                )}
+
+                {glassType === 'coupe' && (
+                  <g>
+                    <path d="M 27,33 Q 50,65 73,33 Q 65,36 50,36 Q 35,36 27,33 Z" fill="url(#liquidGrad)" />
+                    <path d="M 25,28 Q 50,70 75,28" fill="url(#glassReflection)" stroke="#ffffff" strokeWidth="1.2" strokeOpacity="0.6" />
+                    <path d="M 48,58 L 48,105 L 52,105 L 52,58 Z" fill="#ffffff" opacity="0.5" />
+                    <ellipse cx="50" cy="105" rx="15" ry="2.5" fill="none" stroke="#ffffff" strokeWidth="1.2" strokeOpacity="0.6" />
+                  </g>
+                )}
+
+                {glassType === 'tumbler' && (
+                  <g>
+                    <path d="M 33,35 L 67,35 L 62,95 L 38,95 Z" fill="url(#liquidGrad)" />
+                    <path d="M 30,25 L 70,25 L 64,100 L 36,100 Z" fill="url(#glassReflection)" stroke="#ffffff" strokeWidth="1.2" strokeOpacity="0.6" />
+                  </g>
+                )}
+
+                {/* DECORACIÓN ADICIONAL */}
+                {garnishes.includes('mint') && (
+                  <g transform="translate(32, 22) rotate(-20)">
+                    <path d="M 0,0 C -5,-8 -12,-8 -10,0 C -8,8 0,0 0,0 Z" fill="#22c55e" />
+                  </g>
+                )}
+                {garnishes.includes('orange') && <path d="M 64,18 A 8,8 0 0,1 78,28" fill="none" stroke="#f97316" strokeWidth="3" strokeLinecap="round" />}
+                {garnishes.includes('lime') && <path d="M 65,19 A 7,7 0 0,1 77,27" fill="none" stroke="#84cc16" strokeWidth="3" strokeLinecap="round" />}
+                {garnishes.includes('pineapple') && <path d="M 62,10 L 76,26 L 68,28 Z" fill="#eab308" stroke="#facc15" strokeWidth="0.5" />}
+                {garnishes.includes('cherry') && (
+                  <g>
+                    <circle cx="70" cy="35" r="4" fill="#dc2626" />
+                    <path d="M 70,31 Q 75,20 82,23" fill="none" stroke="#15803d" strokeWidth="0.8" />
+                  </g>
+                )}
+              </svg>
+            </div>
+          );
+        }
+
+        // --- APP PRINCIPAL ---
+        function App() {
+          const [searchQuery, setSearchQuery] = useState('');
+          const [activeTab, setActiveTab] = useState('all');
+          const [selectedRecipe, setSelectedRecipe] = useState(null);
+          const [servings, setServings] = useState(1);
+          const [favorites, setFavorites] = useState({});
+
+          // Cargar favoritos al inicio
+          useEffect(() => {
+            const saved = localStorage.getItem('comelocos_favs');
+            if (saved) setFavorites(JSON.parse(saved));
+          }, []);
+
+          const toggleFavorite = (id, e) => {
+            e.stopPropagation();
+            const updated = { ...favorites, [id]: !favorites[id] };
+            setFavorites(updated);
+            localStorage.setItem('comelocos_favs', JSON.stringify(updated));
+          };
+
+          const filteredRecipes = RECIPES_DATA.filter((recipe) => {
+            const matchesTab = activeTab === 'all' || recipe.category === activeTab;
+            const matchesSearch =
+              recipe.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              recipe.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              recipe.ingredients.some((i) => i.name.toLowerCase().includes(searchQuery.toLowerCase()));
+            return matchesTab && matchesSearch;
+          });
+
+          return (
+            <div className="flex flex-col min-h-screen">
+              {/* Header */}
+              <header className="border-b border-slate-900 bg-slate-900/40 backdrop-blur-md sticky top-0 z-40 px-4 py-4 md:px-8">
+                <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-5 h-5 text-white">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h1 className="text-lg font-black bg-gradient-to-r from-rose-400 to-amber-400 bg-clip-text text-transparent tracking-tight">BAR COMELOCOS</h1>
+                      <p className="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">Recetario Interactivo Premium</p>
+                    </div>
+                  </div>
+
+                  <span className="text-[11px] bg-slate-900/80 border border-slate-800 px-3 py-1 rounded-full text-slate-400 font-bold">
+                    Total: {RECIPES_DATA.length} Recetas listas
+                  </span>
+                </div>
+              </header>
+
+              {/* Categorías */}
+              <div className="max-w-6xl mx-auto w-full px-4 pt-6 flex justify-center">
+                <div className="flex bg-slate-900/60 p-1 rounded-2xl border border-slate-800/80 w-full md:w-auto overflow-x-auto gap-1 no-scrollbar">
+                  <button
+                    onClick={() => setActiveTab('all')}
+                    className={`flex-1 md:flex-initial px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                      activeTab === 'all' ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Todos
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('mocktails')}
+                    className={`flex-1 md:flex-initial px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                      activeTab === 'mocktails' ? 'bg-rose-500 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Mocktails
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('cocteles')}
+                    className={`flex-1 md:flex-initial px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                      activeTab === 'cocteles' ? 'bg-indigo-500 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Cócteles
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('jugos')}
+                    className={`flex-1 md:flex-initial px-6 py-2.5 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                      activeTab === 'jugos' ? 'bg-amber-500 text-white shadow-md' : 'text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    Jugos
+                  </button>
+                </div>
+              </div>
+
+              {/* Buscador y Rejilla */}
+              <main className="flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 flex flex-col gap-6">
+                <div className="relative w-full max-w-md mx-auto">
+                  <input
+                    type="text"
+                    placeholder="Buscar receta o ingrediente..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-5 pr-4 py-3 bg-slate-900 border border-slate-800 rounded-2xl text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredRecipes.map((recipe) => {
+                    const isFav = !!favorites[recipe.id];
+                    return (
+                      <div
+                        key={recipe.id}
+                        onClick={() => {
+                          setSelectedRecipe(recipe);
+                          setServings(1);
+                        }}
+                        className="group relative bg-slate-900/60 border border-slate-800/80 rounded-3xl overflow-hidden cursor-pointer hover:border-slate-700 hover:shadow-2xl hover:shadow-black/60 transition-all duration-300 flex flex-col h-full"
+                      >
+                        <div className="relative">
+                          <DrinkVisualizer
+                            glassType={recipe.glassType}
+                            liquidColors={recipe.liquidColors}
+                            garnishes={recipe.garnishes}
+                            hasBubbles={recipe.hasBubbles}
+                          />
+
+                          <button
+                            onClick={(e) => toggleFavorite(recipe.id, e)}
+                            className="absolute top-3.5 right-3.5 z-10 p-2 rounded-full bg-slate-900/80 border border-slate-800 hover:scale-105 active:scale-95 transition-all text-slate-400 hover:text-rose-500"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill={isFav ? "currentColor" : "none"} viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className={`w-4 h-4 ${isFav ? 'text-rose-500' : ''}`}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                            </svg>
+                          </button>
+                        </div>
+
+                        <div className="p-5 flex flex-col justify-between flex-1">
+                          <div>
+                            <h3 className="font-bold text-slate-100 group-hover:text-rose-400 transition-colors">{recipe.name}</h3>
+                            <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">{recipe.description}</p>
+                          </div>
+
+                          <div className="mt-4 pt-4 border-t border-slate-800/60 flex items-center justify-between text-[11px]">
+                            <span className="text-slate-500">{recipe.ingredients.length} Ingredientes</span>
+                            <span className="text-rose-400 font-bold group-hover:translate-x-1 transition-transform flex items-center gap-1">
+                              Preparar Receta 
+                              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="3" stroke="currentColor" className="w-3 h-3"><path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </main>
+
+              {/* Modal de receta */}
+              {selectedRecipe && (
+                <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+                  <div className="relative bg-slate-900 border border-slate-850 rounded-3xl w-full max-w-2xl overflow-hidden max-h-[90vh] flex flex-col shadow-2xl">
+                    
+                    {/* Header Modal */}
+                    <div className="flex items-center justify-between p-5 border-b border-slate-800">
+                      <h2 className="text-lg font-black text-slate-100">{selectedRecipe.name}</h2>
+                      <button
+                        onClick={() => setSelectedRecipe(null)}
+                        className="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-slate-200 transition-all"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-4 h-4"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                      </button>
+                    </div>
+
+                    {/* Cuerpo Modal */}
+                    <div className="overflow-y-auto p-6 space-y-6 flex-1">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <div>
+                          <DrinkVisualizer
+                            glassType={selectedRecipe.glassType}
+                            liquidColors={selectedRecipe.liquidColors}
+                            garnishes={selectedRecipe.garnishes}
+                            hasBubbles={selectedRecipe.hasBubbles}
+                          />
+                          <p className="text-[11px] text-slate-500 mt-3 text-center leading-relaxed">
+                            Copa recomendada: <strong className="uppercase text-rose-400">{selectedRecipe.glassType}</strong>
+                          </p>
+                        </div>
+
+                        {/* Calculadora */}
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <span className="text-xs font-semibold text-slate-300">Porciones:</span>
+                            <div className="flex gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-700/60">
+                              {[1, 2, 4, 8].map((s) => (
+                                <button
+                                  key={s}
+                                  onClick={() => setServings(s)}
+                                  className={`px-3 py-1 rounded-md text-xs font-bold transition-all ${
+                                    servings === s ? 'bg-rose-500 text-white' : 'text-slate-400 hover:text-slate-200'
+                                  }`}
+                                >
+                                  {s}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Ingredientes:</p>
+                            <div className="bg-slate-950/40 rounded-xl border border-slate-800/80 overflow-hidden divide-y divide-slate-800/40">
+                              {selectedRecipe.ingredients.map((ing, i) => {
+                                const scaled = ing.amount * servings;
+                                const mlScaled = ing.ml ? ing.ml * servings : null;
+                                return (
+                                  <div key={i} className="flex items-center justify-between px-3 py-2.5 text-xs">
+                                    <span className="text-slate-300">{ing.name}</span>
+                                    <span className="font-extrabold text-slate-100 flex items-center gap-1">
+                                      {scaled % 1 === 0 ? scaled : scaled.toFixed(1)} {ing.unit}
+                                      {mlScaled && <span className="text-[10px] text-slate-500 font-normal">({mlScaled} ml)</span>}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                        </div>
+                      </div>
+
+                      {/* Preparación */}
+                      <div className="space-y-3 pt-4 border-t border-slate-800/80">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Preparación paso a paso:</p>
+                        <div className="space-y-2">
+                          {selectedRecipe.preparation.map((step, idx) => (
+                            <div key={idx} className="flex gap-3 items-start bg-slate-950/25 p-3 rounded-xl border border-slate-800/30">
+                              <span className="w-5 h-5 rounded-full bg-rose-500/10 border border-rose-500/20 text-[11px] font-black text-rose-400 flex items-center justify-center shrink-0 mt-0.5">{idx + 1}</span>
+                              <p className="text-xs text-slate-300 leading-relaxed">{step}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                    </div>
+
+                    {/* Footer Modal */}
+                    <div className="p-4 border-t border-slate-800 bg-slate-950/40 flex justify-end">
+                      <button
+                        onClick={() => setSelectedRecipe(null)}
+                        className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition-all"
+                      >
+                        Cerrar
+                      </button>
+                    </div>
+
+                  </div>
+                </div>
+              )}
+
+              <footer className="mt-auto border-t border-slate-900 bg-slate-950/60 py-6 text-center text-[11px] text-slate-500">
+                <p>© 2026 Bar Comelocos. Todos los derechos reservados.</p>
+              </footer>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
